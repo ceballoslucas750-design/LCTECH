@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="LC Tech: diagnóstico y reparación de celulares, notebooks y tablets. Consultá por WhatsApp o correo.">
+  <link rel="icon" href="assets/logo.png">
+  <title>LC Tech | Diagnóstico y reparación</title>
+  <style>
+    :root {
+      --ink: #07111f;
+      --ink-soft: #101d2d;
+      --surface: #f4f7fb;
+      --white: #fff;
+      --text: #182230;
+      --muted: #64748b;
+      --line: #dfe6ef;
+      --brand: #4da8ff;
+      --brand-dark: #237ed0;
+      --blue: #4da8ff;
+      --radius: 18px;
+      --shadow: 0 16px 48px rgba(7, 17, 31, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      background: var(--white);
+      line-height: 1.6;
+    }
+    body.menu-open { overflow: hidden; }
+    img, svg { display: block; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid rgba(74, 140, 255, .55); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    .container { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .section { padding: 88px 0; }
+    .section--soft { background: var(--surface); }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      color: var(--brand-dark);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--brand); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { line-height: 1.12; }
+    h1 { margin-bottom: 20px; font-size: clamp(2.7rem, 6vw, 5.4rem); letter-spacing: -.055em; }
+    h2 { margin-bottom: 16px; font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -.035em; }
+    h3 { font-size: 1.12rem; }
+    .section-heading { max-width: 650px; margin-bottom: 42px; }
+    .section-heading p { color: var(--muted); font-size: 1.05rem; }
+
+    .scroll-progress {
+      position: fixed; z-index: 1001; top: 0; left: 0;
+      width: 0; height: 3px; background: var(--brand);
+    }
+    .offline-banner {
+      position: fixed; z-index: 1002; top: 76px; left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 16px; border-radius: 999px;
+      background: #7c2d12; color: #fff; font-size: .86rem;
+      box-shadow: var(--shadow);
+    }
+
+    .header {
+      position: sticky; z-index: 1000; top: 0;
+      height: 76px;
+      border-bottom: 1px solid transparent;
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(14px);
+      transition: box-shadow .2s, border-color .2s;
+    }
+    .header.is-scrolled { border-color: var(--line); box-shadow: 0 8px 24px rgba(7, 17, 31, .06); }
+    .header__inner { height: 76px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.18rem; font-weight: 900; }
+    .brand__mark {
+      width: 44px; height: 44px; border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 6px 16px rgba(36,126,208,.18);
+    }
+    .nav { display: flex; align-items: center; gap: 28px; }
+    .nav__link { color: #42526a; font-size: .92rem; font-weight: 700; }
+    .nav__link:hover { color: var(--ink); }
+    .nav-toggle { display: none; border: 0; background: transparent; padding: 8px; cursor: pointer; }
+    .nav-toggle span { display: block; width: 24px; height: 2px; margin: 5px; background: var(--ink); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 48px; padding: 12px 20px;
+      border: 1px solid transparent; border-radius: 12px;
+      cursor: pointer; font-weight: 800; transition: transform .18s, box-shadow .18s, background .18s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn--primary { background: var(--brand); color: #061626; box-shadow: 0 12px 28px rgba(77, 168, 255, .24); }
+    .btn--primary:hover { background: #74bcff; }
+    .btn--dark { background: var(--ink); color: #fff; }
+    .btn--outline { border-color: var(--line); background: #fff; color: var(--ink); }
+    .btn--outline-light { border-color: rgba(255,255,255,.28); background: transparent; color: #fff; }
+    .btn--ghost-light { border: 0; background: rgba(255,255,255,.08); color: #fff; }
+    .btn--sm { min-height: 40px; padding: 9px 13px; font-size: .84rem; }
+    .btn svg { width: 18px; height: 18px; }
+
+    .hero {
+      position: relative; overflow: hidden;
+      min-height: calc(100vh - 76px); display: grid; align-items: center;
+      color: #fff; background: var(--ink);
+    }
+    .hero::before {
+      content: ""; position: absolute; width: 620px; height: 620px; right: -180px; top: -220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(77,168,255,.25), rgba(77,168,255,0) 68%);
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to right, transparent, black);
+    }
+    .hero__grid {
+      position: relative; z-index: 1;
+      display: grid; grid-template-columns: 1.08fr .92fr; align-items: center; gap: 62px;
+      padding: 64px 0 76px;
+    }
+    .hero h1 { max-width: 760px; }
+    .hero h1 span { color: var(--brand); }
+    .hero__text { max-width: 590px; color: #bcc7d6; font-size: 1.12rem; }
+    .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .device-card {
+      position: relative; min-height: 420px;
+      display: grid; place-items: center;
+      border: 1px solid rgba(255,255,255,.1); border-radius: 30px;
+      background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+      box-shadow: 0 30px 80px rgba(0,0,0,.28);
+    }
+    .device-card__character {
+      position: absolute; z-index: 1; inset: auto 0 -1px;
+      width: 100%; max-height: 410px; object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 22px 30px rgba(0,0,0,.32));
+    }
+    .status-chip {
+      position: absolute; z-index: 2; right: 25px; bottom: 44px;
+      padding: 10px 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px;
+      background: rgba(7,17,31,.88); box-shadow: var(--shadow);
+      color: #fff; font-size: .78rem; font-weight: 800;
+    }
+
+    .issue-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .issue-chip {
+      min-height: 118px; padding: 18px;
+      border: 1px solid var(--line); border-radius: var(--radius);
+      background: #fff; color: var(--text); text-align: left;
+      cursor: pointer; transition: border-color .18s, transform .18s, box-shadow .18s;
+    }
+    .issue-chip:hover, .issue-chip.is-selected { border-color: var(--brand); transform: translateY(-3px); box-shadow: 0 12px 26px rgba(7,17,31,.08); }
+    .issue-chip__icon {
+      display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 12px;
+      border-radius: 10px; background: #edf5ff; color: var(--brand-dark);
+    }
+    .issue-chip strong { display: block; font-size: .9rem; }
+    .issue-chip small { color: var(--muted); }
+
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .service-card {
+      position: relative; overflow: hidden;
+      min-height: 310px; padding: 28px;
+      border: 1px solid var(--line); border-radius: var(--radius);
+      background: #fff; transition: transform .2s, box-shadow .2s;
+    }
+    .service-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+    .service-card__icon {
+      display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 26px;
+      border-radius: 15px; background: var(--ink); color: var(--brand);
+    }
+    .service-card__icon svg { width: 27px; height: 27px; }
+    .service-card p { color: var(--muted); }
+    .service-card ul { margin: 18px 0 24px; padding: 0; list-style: none; color: #4b5870; font-size: .9rem; }
+    .service-card li { margin: 7px 0; }
+    .service-card li::before { content: "✓"; margin-right: 8px; color: var(--brand-dark); font-weight: 900; }
+    .text-link { color: var(--brand-dark); font-weight: 800; font-size: .88rem; border: 0; background: none; padding: 0; cursor: pointer; }
+
+    .process { background: var(--ink); color: #fff; }
+    .process .eyebrow { color: #8fc8ff; }
+    .process .section-heading p { color: #aeb8c7; }
+    .process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .process-step { position: relative; padding: 24px 22px; border: 1px solid rgba(255,255,255,.09); border-radius: var(--radius); }
+    .process-step__number { color: var(--brand); font-size: 2.2rem; font-weight: 900; line-height: 1; }
+    .process-step h3 { margin: 22px 0 10px; }
+    .process-step p { margin: 0; color: #aeb8c7; font-size: .9rem; }
+
+    .contact-grid { display: grid; grid-template-columns: .75fr 1.25fr; gap: 38px; align-items: start; }
+    .contact-list { display: grid; gap: 12px; }
+    .contact-card {
+      display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 12px;
+      padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+    }
+    .contact-card__icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: #edf5ff; color: var(--brand-dark); }
+    .contact-card strong, .contact-card span { display: block; }
+    .contact-card span { color: var(--muted); font-size: .82rem; }
+    .copy-button { border: 0; background: transparent; color: var(--brand-dark); font-size: .75rem; font-weight: 800; cursor: pointer; }
+
+    .hours-card { margin-top: 14px; padding: 16px; border-radius: 14px; background: var(--ink); color: #fff; }
+    .hours-card__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .hours-card strong { display: block; }
+    .hours-status { padding: 5px 9px; border-radius: 999px; font-size: .72rem; font-weight: 900; }
+    .hours-status.is-open { background: rgba(77,168,255,.16); color: #8fc8ff; }
+    .hours-status.is-closed { background: rgba(248,113,113,.14); color: #fca5a5; }
+    .hours-card p { margin: 10px 0 0; color: #aeb8c7; font-size: .82rem; }
+
+    .form-card { padding: 30px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: 0 14px 40px rgba(7,17,31,.07); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .form-group { display: grid; gap: 7px; }
+    .form-group--full { grid-column: 1 / -1; }
+    .form-group label { color: var(--ink); font-size: .82rem; font-weight: 800; }
+    .form-control {
+      width: 100%; min-height: 48px; padding: 10px 12px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: #fff; color: var(--text);
+    }
+    textarea.form-control { min-height: 110px; resize: vertical; }
+    .form-control:focus { border-color: var(--brand); outline: 3px solid rgba(77,168,255,.12); }
+    .form-error { min-height: 18px; color: #b42318; font-size: .75rem; }
+    .form-group.has-error .form-control { border-color: #dc2626; }
+    .checkbox { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); font-size: .82rem; }
+    .checkbox input { margin-top: 5px; accent-color: var(--brand-dark); }
+    .form-status { margin-top: 18px; padding: 18px; border-radius: 12px; }
+    .form-status--error { background: #fff1f0; color: #8f1d14; }
+    .form-status--info { background: var(--ink); color: #fff; }
+    .form-preview { overflow: auto; max-height: 190px; padding: 12px; border-radius: 8px; background: #101d2d; color: #dfe6ef; white-space: pre-wrap; font-family: Consolas, monospace; font-size: .78rem; }
+    .form-status__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .footer { padding: 34px 0; background: #050d17; color: #aeb8c7; }
+    .footer__inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .footer .brand { color: #fff; }
+    .footer__links { display: flex; gap: 18px; font-size: .86rem; }
+    .footer__links a:hover { color: #fff; }
+
+    .floating-whatsapp {
+      position: fixed; z-index: 900; right: 22px; bottom: 22px;
+      display: grid; place-items: center;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: #3e9ef7; color: #061626;
+      box-shadow: 0 14px 34px rgba(77,168,255,.32);
+    }
+    .floating-whatsapp svg { width: 29px; height: 29px; }
+
+    @media (max-width: 900px) {
+      .nav-toggle { display: block; }
+      .nav {
+        position: fixed; top: 76px; left: 20px; right: 20px;
+        display: none; align-items: stretch; flex-direction: column; gap: 0;
+        padding: 10px; border: 1px solid var(--line); border-radius: 14px;
+        background: #fff; box-shadow: var(--shadow);
+      }
+      .nav.is-open { display: flex; }
+      .nav__link { padding: 12px; }
+      .nav .btn { margin-top: 6px; }
+      .hero__grid { grid-template-columns: 1fr; }
+      .device-card { max-width: 520px; width: 100%; margin-inline: auto; }
+      .issue-grid { grid-template-columns: repeat(2, 1fr); }
+      .services-grid { grid-template-columns: 1fr 1fr; }
+      .process-grid { grid-template-columns: repeat(2, 1fr); }
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .container { width: min(100% - 28px, 1120px); }
+      .section { padding: 62px 0; }
+      .header, .header__inner { height: 68px; }
+      .nav { top: 68px; }
+      .hero { min-height: auto; }
+      .hero__grid { gap: 38px; padding: 52px 0 62px; }
+      h1 { font-size: clamp(2.55rem, 14vw, 4.2rem); }
+      .hero__text { font-size: 1rem; }
+      .hero__actions { flex-direction: column; }
+      .hero__actions .btn { width: 100%; }
+      .device-card { min-height: 360px; }
+      .issue-grid, .services-grid, .process-grid, .form-grid { grid-template-columns: 1fr; }
+      .form-group--full { grid-column: auto; }
+      .form-card { padding: 20px; }
+      .contact-card { grid-template-columns: 46px 1fr; }
+      .copy-button { grid-column: 2; justify-self: start; }
+      .footer__inner { align-items: flex-start; flex-direction: column; }
+      .floating-whatsapp { right: 14px; bottom: 14px; width: 54px; height: 54px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="offline-banner" id="offlineBanner" role="status" hidden>Sin conexión: podés seguir viendo esta página y comunicarte cuando vuelva Internet.</div>
+
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a class="brand" href="#inicio" aria-label="LC Tech, inicio">
+        <img class="brand__mark" src="assets/logo.png" alt="LC Tech">
+        <span>LC Tech</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav" id="mainNav" aria-label="Navegación principal">
+        <a class="nav__link" href="#servicios">Servicios</a>
+        <a class="nav__link" href="#como-funciona">Cómo funciona</a>
+        <a class="nav__link" href="#contacto">Contacto</a>
+        <a class="btn btn--dark btn--sm" href="#presupuesto">Pedí presupuesto</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="container hero__grid">
+        <div>
+          <p class="eyebrow">Servicio técnico especializado</p>
+          <h1>Tu equipo vuelve a <span>funcionar.</span></h1>
+      <p class="hero__text">Diagnóstico y reparación de celulares, notebooks y tablets. Consultanos con una descripción del problema y recibí una evaluación clara.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" id="heroWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+            <a class="btn btn--outline-light" href="#presupuesto">Preparar consulta</a>
+          </div>
+        </div>
+        <div class="device-card" aria-label="Técnico especializado de LC Tech">
+          <img class="device-card__character" src="assets/personaje.png" alt="Mascota de LC Tech sosteniendo un celular">
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" id="fallas">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Fallas frecuentes</p>
+          <h2>¿Qué le pasa a tu equipo?</h2>
+          <p>Seleccioná una opción para completar la consulta con el dispositivo y el servicio adecuado.</p>
+        </div>
+        <div class="issue-grid">
+          <button class="issue-chip" type="button" data-quick-device="Celular" data-quick-service="No enciende">
+            <span class="issue-chip__icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
+            <strong>No enciende</strong><small>Celular</small>
+          </button>
+          <button class="issue-chip" type="button" data-quick-device="Celular" data-quick-service="Pantalla rota">
+            <span class="issue-chip__icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="m9 3 6 7-4 2 3 8"/></svg></span>
+            <strong>Pantalla rota</strong><small>Celular / tablet</small>
+          </button>
+          <button class="issue-chip" type="button" data-quick-device="Celular" data-quick-service="Problema de batería">
+            <span class="issue-chip__icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M7 12h8"/></svg></span>
+            <strong>Batería</strong><small>Se descarga o no carga</small>
+          </button>
+          <button class="issue-chip" type="button" data-quick-device="Notebook" data-quick-service="Diagnóstico general">
+            <span class="issue-chip__icon"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></span>
+            <strong>Notebook lenta</strong><small>Rendimiento / sistema</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="servicios">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Servicios</p>
+          <h2>Soluciones para cada equipo</h2>
+          <p>Elegí el tipo de servicio y compartinos los datos para prepararte una consulta completa.</p>
+        </div>
+        <div class="services-grid">
+          <article class="service-card">
+            <div class="service-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+            <h3>Celulares y tablets</h3>
+            <p>Diagnóstico y reparación para problemas comunes del dispositivo.</p>
+            <ul><li>Pantallas y vidrio</li><li>Puertos y carga</li><li>Baterías y software</li></ul>
+            <button class="text-link" type="button" data-preselect-device="Celular" data-preselect-service="Diagnóstico general">Consultar este servicio →</button>
+          </article>
+          <article class="service-card">
+            <div class="service-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></div>
+            <h3>Notebooks y PC</h3>
+            <p>Evaluación de hardware y software con atención personalizada.</p>
+            <ul><li>Limpieza y temperatura</li><li>Sistema operativo</li><li>Rendimiento y almacenamiento</li></ul>
+            <button class="text-link" type="button" data-preselect-device="Notebook" data-preselect-service="Diagnóstico general">Consultar este servicio →</button>
+          </article>
+          <article class="service-card">
+            <div class="service-card__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-2.6V20a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L7.6 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 6.4 14H6v-2.6h.4A1.7 1.7 0 0 0 8 10.4a1.7 1.7 0 0 0-.3-1.9L7.6 8l1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 12.4 5v-.2H15V5a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1H21V14h-.2a1.7 1.7 0 0 0-1.4 1Z"/></svg></div>
+            <h3>Software y configuración</h3>
+            <p>Asistencia para recuperar el uso y la configuración de tu equipo.</p>
+            <ul><li>Respaldos y recuperación</li><li>Actualizaciones</li><li>Configuración general</li></ul>
+            <button class="text-link" type="button" data-preselect-device="Otro" data-preselect-service="Software y configuración">Consultar este servicio →</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section process" id="como-funciona">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Proceso simple</p>
+          <h2>Así trabajamos</h2>
+          <p>Un flujo claro desde el primer mensaje hasta la entrega del equipo.</p>
+        </div>
+        <div class="process-grid">
+          <article class="process-step"><span class="process-step__number">01</span><h3>Consultás</h3><p>Contanos el equipo, modelo y el problema que presenta.</p></article>
+          <article class="process-step"><span class="process-step__number">02</span><h3>Evaluamos</h3><p>Analizamos la falla y te indicamos los próximos pasos.</p></article>
+          <article class="process-step"><span class="process-step__number">03</span><h3>Reparamos</h3><p>Realizamos el trabajo acordado y verificamos el funcionamiento.</p></article>
+          <article class="process-step"><span class="process-step__number">04</span><h3>Entregamos</h3><p>Te devolvemos el equipo y explicamos el resultado.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="presupuesto">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Consulta rápida</p>
+          <h2>Prepará tu presupuesto</h2>
+          <p>Completá los datos principales y elegí WhatsApp o correo para enviar la consulta.</p>
+        </div>
+        <div class="contact-grid">
+          <aside>
+            <div class="contact-list">
+              <div class="contact-card">
+                <div class="contact-card__icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.6 1.9Z"/></svg></div>
+                <div><strong>2944 13 47 46</strong><span>Llamadas y WhatsApp</span></div>
+                <button class="copy-button" type="button" data-copy="2944 13 47 46">Copiar</button>
+              </div>
+              <div class="contact-card">
+                <div class="contact-card__icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+                <div><strong>Correo electrónico</strong><span>ceballoslucas750@gmail.com</span></div>
+                <button class="copy-button" type="button" data-copy="ceballoslucas750@gmail.com">Copiar</button>
+              </div>
+              <a class="contact-card" id="contactWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer">
+                <div class="contact-card__icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.8 8.8 0 0 1-3.7-.9L3 20l.9-5A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.5 8.5c.3 3 2.1 4.8 5 5.5l1-1.5 2 1c-.3 1.5-1.4 2.2-2.8 1.9-3.7-.8-6.1-3.2-6.9-6.9-.3-1.4.4-2.5 1.9-2.8l1 2Z"/></svg></div>
+                <div><strong>WhatsApp</strong><span>Consulta directa</span></div>
+                <span class="copy-button">Abrir</span>
+              </a>
+            </div>
+            <div class="hours-card">
+              <div class="hours-card__top"><strong>Horario de atención</strong><span class="hours-status" id="hoursStatus">Consultá el horario</span></div>
+              <p>Lun–Vie: 9–13 h y 16–20 h<br>Sáb: 9–13 h</p>
+            </div>
+          </aside>
+
+          <div class="form-card">
+            <form id="budgetForm" novalidate>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="deviceType">Tipo de dispositivo *</label>
+                  <select class="form-control" id="deviceType" name="deviceType" required>
+                    <option value="">Seleccionar</option>
+                    <option value="Celular">Celular</option>
+                    <option value="Tablet">Tablet</option>
+                    <option value="Notebook">Notebook</option>
+                    <option value="PC">PC de escritorio</option>
+                    <option value="Otro">Otro</option>
+                  </select>
+                  <span class="form-error" id="error-deviceType"></span>
+                </div>
+                <div class="form-group">
+                  <label for="brand">Marca *</label>
+                  <input class="form-control" id="brand" name="brand" type="text" autocomplete="off" placeholder="Ej. Samsung">
+                  <span class="form-error" id="error-brand"></span>
+                </div>
+                <div class="form-group">
+                  <label for="model">Modelo *</label>
+                  <input class="form-control" id="model" name="model" type="text" autocomplete="off" placeholder="Ej. Galaxy A54">
+                  <span class="form-error" id="error-model"></span>
+                </div>
+                <div class="form-group">
+                  <label for="serviceType">Servicio / falla *</label>
+                  <input class="form-control" id="serviceType" name="serviceType" type="text" placeholder="Ej. Pantalla rota">
+                  <span class="form-error" id="error-serviceType"></span>
+                </div>
+                <div class="form-group form-group--full">
+                  <label for="description">Descripción del problema *</label>
+                  <textarea class="form-control" id="description" name="description" placeholder="Contanos qué sucede, desde cuándo y si sufrió golpes o humedad."></textarea>
+                  <span class="form-error" id="error-description"></span>
+                </div>
+                <div class="form-group">
+                  <label for="contactName">Nombre (opcional)</label>
+                  <input class="form-control" id="contactName" name="contactName" type="text" autocomplete="name">
+                </div>
+                <div class="form-group">
+                  <label for="contactInfo">Teléfono o email (opcional)</label>
+                  <input class="form-control" id="contactInfo" name="contactInfo" type="text" autocomplete="tel">
+                </div>
+                <div class="form-group form-group--full">
+                  <label class="checkbox" for="consent">
+                    <input id="consent" name="consent" type="checkbox">
+                    <span>Confirmo que los datos son correctos y autorizo preparar esta consulta.</span>
+                  </label>
+                  <span class="form-error" id="error-consent"></span>
+                </div>
+              </div>
+              <button class="btn btn--dark" type="submit">Preparar consulta</button>
+            </form>
+            <div class="form-status" id="formStatus" role="status" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="contacto" aria-label="Contacto">
+    <footer class="footer">
+      <div class="container footer__inner">
+        <a class="brand" href="#inicio"><img class="brand__mark" src="assets/logo.png" alt="LC Tech"><span>LC Tech</span></a>
+        <p>© <span id="currentYear"></span> LC Tech. Todos los derechos reservados.</p>
+        <div class="footer__links">
+          <a id="footerWhatsappLink" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a href="mailto:ceballoslucas750@gmail.com">Correo</a>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <a class="floating-whatsapp" id="floatingWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.8 8.8 0 0 1-3.7-.9L3 20l.9-5A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.5 8.5c.3 3 2.1 4.8 5 5.5l1-1.5 2 1c-.3 1.5-1.4 2.2-2.8 1.9-3.7-.8-6.1-3.2-6.9-6.9-.3-1.4.4-2.5 1.9-2.8l1 2Z"/></svg>
+  </a>
+
+  <script>
+    const LC_TECH = {
+      brandName: "LC Tech",
+      phoneDisplay: "2944 13 47 46",
+      whatsappInternational: "5492944134746",
+      whatsappDefaultMessage: "Hola LC Tech, quiero hacer una consulta sobre diagnóstico o reparación.",
+      email: "ceballoslucas750@gmail.com"
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const yearEl = document.getElementById("currentYear");
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      const offlineBanner = document.getElementById("offlineBanner");
+      const syncOnlineStatus = () => { if (offlineBanner) offlineBanner.hidden = navigator.onLine; };
+      window.addEventListener("online", syncOnlineStatus);
+      window.addEventListener("offline", syncOnlineStatus);
+      syncOnlineStatus();
+
+      const progressBar = document.getElementById("scrollProgress");
+      const updateProgress = () => {
+        if (!progressBar) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        progressBar.style.width = max > 0 ? `${Math.min(100, (window.scrollY / max) * 100)}%` : "0%";
+      };
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      const headerEl = document.querySelector(".header");
+      const onScroll = () => {
+        if (headerEl) headerEl.classList.toggle("is-scrolled", window.scrollY > 10);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      const navToggle = document.getElementById("navToggle");
+      const mainNav = document.getElementById("mainNav");
+      const closeMenu = () => {
+        if (!mainNav || !navToggle) return;
+        mainNav.classList.remove("is-open");
+        navToggle.setAttribute("aria-expanded", "false");
+        document.body.classList.remove("menu-open");
+      };
+      if (navToggle && mainNav) {
+        navToggle.addEventListener("click", () => {
+          const isOpen = mainNav.classList.toggle("is-open");
+          navToggle.setAttribute("aria-expanded", String(isOpen));
+          document.body.classList.toggle("menu-open", isOpen);
+        });
+        document.querySelectorAll(".nav__link").forEach((link) => link.addEventListener("click", closeMenu));
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+        document.addEventListener("click", (e) => {
+          if (mainNav.classList.contains("is-open") && headerEl && !headerEl.contains(e.target)) closeMenu();
+        });
+      }
+
+      const buildWaUrl = (msg) =>
+        `https://wa.me/${LC_TECH.whatsappInternational}?text=${encodeURIComponent(msg || LC_TECH.whatsappDefaultMessage)}`;
+      ["heroWhatsappBtn", "contactWhatsappBtn", "footerWhatsappLink", "floatingWhatsappBtn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = buildWaUrl();
+      });
+
+      const deviceSelect = document.getElementById("deviceType");
+      const serviceInput = document.getElementById("serviceType");
+      const brandInput = document.getElementById("brand");
+
+      document.querySelectorAll("[data-preselect-device]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const dev = btn.getAttribute("data-preselect-device");
+          const srv = btn.getAttribute("data-preselect-service");
+          if (deviceSelect && dev) deviceSelect.value = dev;
+          if (serviceInput && srv) serviceInput.value = srv;
+          document.getElementById("presupuesto")?.scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      document.querySelectorAll("[data-quick-device]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".issue-chip").forEach((c) => c.classList.remove("is-selected"));
+          chip.classList.add("is-selected");
+          const dev = chip.getAttribute("data-quick-device");
+          const srv = chip.getAttribute("data-quick-service");
+          if (deviceSelect && dev) deviceSelect.value = dev;
+          if (serviceInput && srv) serviceInput.value = srv;
+          document.getElementById("presupuesto")?.scrollIntoView({ behavior: "smooth" });
+          setTimeout(() => brandInput?.focus({ preventScroll: true }), 420);
+        });
+      });
+
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const val = btn.getAttribute("data-copy");
+          if (!val) return;
+          const prev = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(val);
+            btn.textContent = "¡Copiado!";
+            setTimeout(() => { btn.textContent = prev; }, 1800);
+          } catch {
+            btn.textContent = "Error";
+            setTimeout(() => { btn.textContent = prev; }, 1800);
+          }
+        });
+      });
+
+      const hoursStatus = document.getElementById("hoursStatus");
+      if (hoursStatus) {
+        const now = new Date();
+        const day = now.getDay();
+        const mins = now.getHours() * 60 + now.getMinutes();
+        let open = false;
+        if (day >= 1 && day <= 5) open = (mins >= 540 && mins < 780) || (mins >= 960 && mins < 1200);
+        else if (day === 6) open = mins >= 540 && mins < 780;
+        hoursStatus.classList.add(open ? "is-open" : "is-closed");
+        hoursStatus.textContent = open ? "Abierto ahora" : "Cerrado ahora";
+      }
+
+      const form = document.getElementById("budgetForm");
+      const statusBox = document.getElementById("formStatus");
+      const setError = (id, msg) => {
+        const el = document.getElementById(id);
+        const err = document.getElementById(`error-${id}`);
+        if (!el || !err) return;
+        const group = el.closest(".form-group");
+        if (msg) {
+          group?.classList.add("has-error");
+          el.setAttribute("aria-invalid", "true");
+          err.textContent = msg;
+        } else {
+          group?.classList.remove("has-error");
+          el.removeAttribute("aria-invalid");
+          err.textContent = "";
+        }
+      };
+
+      if (form && statusBox) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          statusBox.hidden = true;
+          statusBox.replaceChildren();
+
+          const deviceType = document.getElementById("deviceType").value.trim();
+          const brand = document.getElementById("brand").value.trim();
+          const model = document.getElementById("model").value.trim();
+          const serviceType = document.getElementById("serviceType").value.trim();
+          const description = document.getElementById("description").value.trim();
+          const contactName = document.getElementById("contactName").value.trim();
+          const contactInfo = document.getElementById("contactInfo").value.trim();
+          const consent = document.getElementById("consent").checked;
+
+          let ok = true;
+          if (!deviceType) { setError("deviceType", "Seleccioná el tipo de dispositivo."); ok = false; } else setError("deviceType", "");
+          if (brand.length < 2) { setError("brand", "Indicá la marca del equipo."); ok = false; } else setError("brand", "");
+          if (model.length < 1) { setError("model", "Indicá el modelo del equipo."); ok = false; } else setError("model", "");
+          if (serviceType.length < 3) { setError("serviceType", "Indicá el servicio o tipo de falla."); ok = false; } else setError("serviceType", "");
+          if (description.length < 10) { setError("description", "Agregá una descripción breve de al menos 10 caracteres."); ok = false; } else setError("description", "");
+          if (!consent) { setError("consent", "Confirmá la autorización para preparar tu consulta."); ok = false; } else setError("consent", "");
+
+          if (!ok) {
+            statusBox.className = "form-status form-status--error";
+            statusBox.textContent = "Revisá los campos marcados antes de continuar.";
+            statusBox.hidden = false;
+            return;
+          }
+
+          const lines = [
+            `Consulta de evaluación - ${LC_TECH.brandName}`,
+            `Dispositivo: ${deviceType}`,
+            `Marca: ${brand}`,
+            `Modelo: ${model}`,
+            `Servicio / Falla: ${serviceType}`,
+            `Descripción: ${description}`
+          ];
+          if (contactName) lines.push(`Nombre: ${contactName}`);
+          if (contactInfo) lines.push(`Contacto: ${contactInfo}`);
+
+          const summary = lines.join("\n");
+          const mailtoUrl = `mailto:${LC_TECH.email}?subject=${encodeURIComponent(`Consulta ${deviceType} - ${brand} ${model}`)}&body=${encodeURIComponent(summary)}`;
+          statusBox.className = "form-status form-status--info";
+
+          const intro = document.createElement("p");
+          intro.innerHTML = "<strong>Consulta preparada para enviar.</strong> Elegí el medio que prefieras:";
+          const pre = document.createElement("pre");
+          pre.className = "form-preview";
+          pre.textContent = summary;
+          const actions = document.createElement("div");
+          actions.className = "form-status__actions";
+
+          const waBtn = document.createElement("a");
+          waBtn.href = buildWaUrl(summary);
+          waBtn.target = "_blank";
+          waBtn.rel = "noopener noreferrer";
+          waBtn.className = "btn btn--primary btn--sm";
+          waBtn.textContent = "Abrir en WhatsApp";
+
+          const mailBtn = document.createElement("a");
+          mailBtn.href = mailtoUrl;
+          mailBtn.className = "btn btn--outline-light btn--sm";
+          mailBtn.textContent = "Enviar por correo";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn btn--ghost-light btn--sm";
+          copyBtn.textContent = "Copiar mensaje";
+          copyBtn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(summary);
+              copyBtn.textContent = "¡Mensaje copiado!";
+              setTimeout(() => { copyBtn.textContent = "Copiar mensaje"; }, 2000);
+            } catch {
+              copyBtn.textContent = "No se pudo copiar";
+            }
+          });
+
+          const fallbackNote = document.createElement("p");
+          fallbackNote.style.fontSize = "0.84rem";
+          fallbackNote.style.color = "#9fb0c4";
+          fallbackNote.style.marginTop = "0.65rem";
+          fallbackNote.textContent = `Si no tenés WhatsApp instalado o no se abre, tocá "Copiar mensaje" y escribinos a ${LC_TECH.email} o al ${LC_TECH.phoneDisplay}.`;
+
+          actions.append(waBtn, mailBtn, copyBtn);
+          statusBox.append(intro, pre, actions, fallbackNote);
+          statusBox.hidden = false;
+        });
+      }
+    });
+  </script>
+</body>
+</html>
